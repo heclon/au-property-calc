@@ -82,6 +82,7 @@ export const en = {
   'f.owner.hasSpouse': 'Has a spouse',
   'f.owner.spouseIncome': 'Spouse income (AUD per year)',
   'f.owner.dependantChildren': 'Dependent children',
+  'h.address.postcode': 'State is filled from the postcode; change it if the property is near a border.',
   'h.landValue': 'Stamp duty is paid on the land value only.',
   'h.constructionCost': 'From the building contract. Informational.',
   'h.stampDuty': 'Enter the amount from the state revenue office. Automatic estimates by state are coming.',

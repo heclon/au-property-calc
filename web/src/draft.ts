@@ -3,6 +3,7 @@
 import { AU_STATES } from '../../contracts/contracts.ts';
 import type { PropertyType } from '../../contracts/contracts.ts';
 import { PROPERTY_TYPES } from '../../contracts/contracts.ts';
+import { stateFromPostcode } from '../../contracts/state-resolver.ts';
 import { WizardStateSchema, defaultStrataPerQuarter, wizardRuleIssues } from '../../contracts/wizard.ts';
 import type { Locale, WizardState } from '../../contracts/wizard.ts';
 import type { DictKey } from './i18n/en.ts';
@@ -43,7 +44,7 @@ export const STEPS: StepSpec[] = [
     { name: 'address.line', kind: 'text', labelKey: 'f.address.line' },
     { name: 'address.suburb', kind: 'text', labelKey: 'f.address.suburb' },
     { name: 'address.state', kind: 'select', labelKey: 'f.address.state', options: AU_STATES.map((s) => ({ value: s, label: s })) },
-    { name: 'address.postcode', kind: 'text', labelKey: 'f.address.postcode' },
+    { name: 'address.postcode', kind: 'text', labelKey: 'f.address.postcode', helpKey: 'h.address.postcode' },
   ] },
   { id: 'property', titleKey: 'step.property', fields: [
     { name: 'propertyType', kind: 'select', labelKey: 'f.propertyType', options: opt('propertyType', PROPERTY_TYPES) },
@@ -104,6 +105,10 @@ export function setField(d: Draft, name: string, value: string | boolean): Draft
     // Prefill the strata default for the new type, unless the user typed their own amount.
     const prev = String(defaultStrataPerQuarter(d.propertyType as PropertyType) || '');
     if (d.strataPerQuarter === '' || d.strataPerQuarter === prev) next.strataPerQuarter = String(defaultStrataPerQuarter(value as PropertyType) || '');
+  }
+  if (name === 'address.postcode' && typeof value === 'string') {
+    const state = stateFromPostcode(value.trim());
+    if (state) next['address.state'] = state;
   }
   return next;
 }

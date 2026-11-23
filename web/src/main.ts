@@ -44,7 +44,7 @@ function fieldView(f: FieldSpec): HTMLElement {
   else if (f.kind === 'checkbox')
     input = h('input', { id, name: f.name, type: 'checkbox', checked: draft[f.name] === true, onchange: (e: Event) => { draft = setField(draft, f.name, (e.target as HTMLInputElement).checked); render(); } });
   else
-    input = h('input', { id, name: f.name, type: f.kind === 'number' ? 'number' : 'text', ...(f.kind === 'number' && { step: 'any', min: '0', inputmode: 'decimal' }), value: String(draft[f.name] ?? ''), 'aria-invalid': !!err, oninput: (e: Event) => { draft = setField(draft, f.name, (e.target as HTMLInputElement).value); } });
+    input = h('input', { id, name: f.name, type: f.kind === 'number' ? 'number' : 'text', ...(f.kind === 'number' && { step: 'any', min: '0', inputmode: 'decimal' }), value: String(draft[f.name] ?? ''), 'aria-invalid': !!err, oninput: (e: Event) => { draft = setField(draft, f.name, (e.target as HTMLInputElement).value); }, ...(f.name === 'address.postcode' && { onchange: () => render() }) });
   return h('label', { class: f.kind === 'checkbox' ? 'field check' : 'field' }, ...(f.kind === 'checkbox' ? [input, label] : [label, input]),
     f.helpKey && h('div', { class: 'help' }, tr(f.helpKey)), f.noteKey && h('div', { class: 'note' }, tr(f.noteKey)), err && h('div', { class: 'error', role: 'alert' }, tr(err.key)));
 }

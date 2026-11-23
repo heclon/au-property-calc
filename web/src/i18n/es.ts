@@ -84,6 +84,7 @@ export const es: Record<DictKey, string> = {
   'f.owner.hasSpouse': 'Tiene cónyuge',
   'f.owner.spouseIncome': 'Ingreso del cónyuge (AUD por año)',
   'f.owner.dependantChildren': 'Hijos dependientes',
+  'h.address.postcode': 'El estado se completa desde el código postal; cámbialo si la propiedad está cerca de una frontera estatal.',
   'h.landValue': 'El stamp duty (impuesto de timbre) se paga solo sobre el valor del terreno.',
   'h.constructionCost': 'Del contrato de construcción. Solo informativo.',
   'h.stampDuty': 'Ingresa el monto de la oficina de ingresos del estado. Pronto habrá estimación automática por estado.',
