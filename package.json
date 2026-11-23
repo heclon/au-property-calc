@@ -20,6 +20,7 @@
     "start": "node server/server.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "dev:web": "vite --config web/vite.config.ts",
-    "build:web": "vite build --config web/vite.config.ts"
+    "build:web": "vite build --config web/vite.config.ts",
+    "test:e2e": "playwright test"
   }
 }
