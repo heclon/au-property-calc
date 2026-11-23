@@ -9,8 +9,7 @@ import { loanYearOne } from './loan.ts';
 import { incomeTax, medicareLevy, medicareLevySurcharge } from './tax.ts';
 
 export const ENGINE_VERSION = '0.1.0-draft';
-const disclaimers = JSON.parse(readFileSync(new URL('../contracts/disclaimer.json', import.meta.url), 'utf8')) as Record<'en' | 'es', { version: string; status: string; text: string }>;
-const disclaimer = disclaimers.en; // the UI picks the language itself from disclaimer.json; the result carries English
+const disclaimer = JSON.parse(readFileSync(new URL('../contracts/disclaimer.json', import.meta.url), 'utf8')) as { version: string; status: string; text: string };
 
 const round2 = (value: number): number => Math.round((value + Number.EPSILON) * 100) / 100;
 

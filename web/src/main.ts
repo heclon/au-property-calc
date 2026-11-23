@@ -1,8 +1,7 @@
 // DOM layer of the wizard. All logic lives in draft.ts; every visible string comes from the i18n dictionaries.
 import type { CalcResult } from '../../contracts/contracts.ts';
-import { LocaleSchema, toCalcRequest } from '../../contracts/wizard.ts';
-import type { Locale } from '../../contracts/wizard.ts';
-import disclaimers from '../../contracts/disclaimer.json' with { type: 'json' };
+import { toCalcRequest } from '../../contracts/wizard.ts';
+import disclaimer from '../../contracts/disclaimer.json' with { type: 'json' };
 import { STEPS, addOwner, draftToState, initialDraft, ownerCount, removeOwner, setField, stepIssues, visibleFields } from './draft.ts';
 import type { Draft, FieldSpec, Issue } from './draft.ts';
 import { has, t } from './i18n/index.ts';
@@ -24,13 +23,11 @@ function h(tag: string, attrs: Record<string, unknown> = {}, ...children: Child[
 }
 
 const app = document.getElementById('app')!;
-const langParam = LocaleSchema.safeParse(new URLSearchParams(location.search).get('lang'));
-let draft: Draft = initialDraft(langParam.success ? langParam.data : 'en');
+let draft: Draft = initialDraft();
 let step = 0;
 let issues: Issue[] = [];
 let result: { status: 'idle' | 'loading' | 'done' | 'error'; data?: CalcResult; errors?: string[] } = { status: 'idle' };
-const loc = (): Locale => draft.locale as Locale;
-const tr = (key: DictKey, vars?: Record<string, string | number>) => t(key, loc(), vars);
+const tr = (key: DictKey, vars?: Record<string, string | number>) => t(key, vars);
 
 function fieldView(f: FieldSpec): HTMLElement {
   const err = issues.find((i) => i.field === f.name);
@@ -56,7 +53,7 @@ function displayValue(f: FieldSpec): string {
   return String(v ?? '') || '–';
 }
 
-function money(n: number): string { return formatAud(n, loc(), 0); }
+function money(n: number): string { return formatAud(n, 0); }
 const cls = (n: number) => (n < 0 ? 'neg' : n > 0 ? 'pos' : '');
 const row = (label: string, ...cells: Child[]) => h('tr', {}, h('td', {}, label), ...cells.map((c) => h('td', {}, c)));
 
@@ -65,7 +62,7 @@ function resultView(): HTMLElement {
   if (result.status === 'error') return h('div', { class: 'warn', role: 'alert' }, tr('r.serverError'), ...(result.errors ?? []).map((e) => h('div', {}, e)));
   if (result.status !== 'done' || !result.data) return h('span');
   const r = result.data;
-  const disc = disclaimers[loc()];
+  const disc = disclaimer;
   return h('div', {},
     h('h3', {}, tr('r.upfront')),
     h('table', {}, row(tr('r.deposit'), money(r.upfront.deposit)), row(tr('r.stampDuty'), money(r.upfront.stampDuty)), row(tr('r.totalUpfront'), money(r.upfront.total))),
@@ -78,8 +75,8 @@ function resultView(): HTMLElement {
       h('tr', {}, h('td', {}, tr('r.preTax')), ...r.owners.map((o) => h('td', { class: cls(o.preTaxCashFlow) }, money(o.preTaxCashFlow)))),
       h('tr', {}, h('td', {}, tr('r.netRental')), ...r.owners.map((o) => h('td', { class: cls(o.netRentalPosition) }, money(o.netRentalPosition)))),
       h('tr', {}, h('td', {}, tr('r.taxSaving')), ...r.owners.map((o) => h('td', { class: cls(o.taxSaving) }, money(o.taxSaving)))),
-      h('tr', {}, h('td', {}, tr('r.afterTaxWeekly')), ...r.owners.map((o) => h('td', { class: cls(o.afterTaxCashFlowWeekly) }, formatAud(o.afterTaxCashFlowWeekly, loc()))))),
-    h('p', {}, h('strong', {}, `${tr('r.outOfPocket')}: `), formatAud(r.combined.weeklyOutOfPocketCost, loc())),
+      h('tr', {}, h('td', {}, tr('r.afterTaxWeekly')), ...r.owners.map((o) => h('td', { class: cls(o.afterTaxCashFlowWeekly) }, formatAud(o.afterTaxCashFlowWeekly))))),
+    h('p', {}, h('strong', {}, `${tr('r.outOfPocket')}: `), formatAud(r.combined.weeklyOutOfPocketCost)),
     h('h3', {}, tr('r.assumptions')),
     h('ul', { class: 'assume' }, ...r.meta.assumptions.map((a) => h('li', {}, has(`assumption.${a.code}`) ? tr(`assumption.${a.code}` as DictKey) : a.message))),
     h('button', { type: 'button', id: 'print', class: 'ghost', onclick: () => window.print() }, tr('nav.print')),
@@ -115,7 +112,6 @@ function next(): void {
 }
 
 function render(): void {
-  document.documentElement.lang = loc();
   document.title = tr('app.title');
   const spec = STEPS[step]!;
   const body = h('div', { class: 'card' }, h('h2', {}, tr(spec.titleKey)));
@@ -138,14 +134,8 @@ function render(): void {
     step > 0 ? h('button', { type: 'button', class: 'ghost', id: 'back', onclick: () => go(step - 1) }, tr('nav.back')) : h('span'),
     step < STEPS.length - 1 ? h('button', { type: 'button', id: 'next', onclick: next }, tr('nav.next')) : h('span'));
 
-  const langSelect = h('select', { id: 'lang', 'aria-label': tr('app.lang'), onchange: (e: Event) => {
-    draft = setField(draft, 'locale', (e.target as HTMLSelectElement).value);
-    const url = new URL(location.href); url.searchParams.set('lang', loc()); history.replaceState(null, '', url);
-    render();
-  } }, h('option', { value: 'en', selected: loc() === 'en' }, 'English'), h('option', { value: 'es', selected: loc() === 'es' }, 'Español'));
-
   app.replaceChildren(
-    h('header', {}, h('h1', {}, tr('app.title')), langSelect),
+    h('header', {}, h('h1', {}, tr('app.title'))),
     h('div', { class: 'warn' }, tr('app.demo')),
     h('ol', { class: 'steps' }, ...STEPS.map((s, i) => h('li', { class: i === step ? 'on' : i < step ? 'done' : '', ...(i === step && { 'aria-current': 'step' }) }, tr(s.titleKey)))),
     h('p', { class: 'help' }, tr('nav.progress', { n: step + 1, total: STEPS.length })),

@@ -14,7 +14,7 @@ test('invalid or unassigned postcodes give undefined', () => {
 });
 
 test('typing a postcode fills the state in the draft; other values are untouched', () => {
-  let d = setField(initialDraft('en'), 'address.postcode', '3000');
+  let d = setField(initialDraft(), 'address.postcode', '3000');
   assert.equal(d['address.state'], 'VIC');
   d = setField(d, 'address.state', 'NSW'); // manual override stays until the postcode changes
   assert.equal(d['address.state'], 'NSW');

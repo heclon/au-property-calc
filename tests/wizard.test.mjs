@@ -21,16 +21,14 @@ const wizard = (over = {}) => ({
 });
 const codes = (result) => result.error.issues.map((i) => i.params?.code);
 
-test('defaults: locale en, council 450 and water 300 per quarter', () => {
+test('defaults: council 450 and water 300 per quarter', () => {
   const s = WizardStateSchema.parse(wizard());
-  assert.equal(s.locale, 'en');
   assert.equal(s.councilPerQuarter, 450);
   assert.equal(s.waterPerQuarter, 300);
 });
 
-test('locale accepts en and es only', () => {
-  assert.equal(WizardStateSchema.parse(wizard({ locale: 'es' })).locale, 'es');
-  assert.equal(WizardStateSchema.safeParse(wizard({ locale: 'fr' })).success, false);
+test('the app is English only: a locale field is rejected', () => {
+  assert.equal(WizardStateSchema.safeParse(wizard({ locale: 'es' })).success, false);
 });
 
 test('toCalcRequest multiplies quarterly amounts by 4 (apartment gets default strata 1,250)', () => {
@@ -74,12 +72,11 @@ test('land has no rent in the request', () => {
   assert.equal(req.property.weeklyRent, 0);
 });
 
-test('address and stamp duty pass through; the locale does not reach the CalcRequest', () => {
-  const s = WizardStateSchema.parse(wizard({ locale: 'es', address: { line: '1 George St', suburb: 'Sydney', state: 'NSW', postcode: '2000' }, stampDuty: 31000 }));
+test('address and stamp duty pass through', () => {
+  const s = WizardStateSchema.parse(wizard({ address: { line: '1 George St', suburb: 'Sydney', state: 'NSW', postcode: '2000' }, stampDuty: 31000 }));
   const req = toCalcRequest(s);
   assert.deepEqual(req.stampDuty, { amount: 31000, source: 'manual' });
   assert.equal(req.address.state, 'NSW');
-  assert.equal('locale' in req, false);
 });
 
 test('bad postcode is rejected with a stable code', () => {
@@ -125,10 +122,9 @@ test('contract: strata on a house is rejected with a stable code', () => {
   assert.ok(codes(r).includes('STRATA_NOT_APPLICABLE'));
 });
 
-test('disclaimer has en and es, both marked as unreviewed drafts', () => {
+test('disclaimer is English and marked as an unreviewed draft', () => {
   const d = JSON.parse(readFileSync(new URL('../contracts/disclaimer.json', import.meta.url), 'utf8'));
-  for (const lang of ['en', 'es']) {
-    assert.ok(d[lang].text.length > 50, lang);
-    assert.match(d[lang].status, /DRAFT|BORRADOR/, lang);
-  }
+  assert.ok(d.text.length > 50);
+  assert.match(d.status, /DRAFT/);
+  assert.equal('es' in d, false);
 });

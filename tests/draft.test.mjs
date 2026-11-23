@@ -3,10 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { initialDraft, setField, addOwner, removeOwner, STEPS, visibleFields, stepIssues, draftToState } from '../web/src/draft.ts';
 import { en } from '../web/src/i18n/en.ts';
-import { es } from '../web/src/i18n/es.ts';
 
 const filled = (over = {}) => {
-  let d = initialDraft('en');
+  let d = initialDraft();
   const values = {
     propertyType: 'apartment', purchasePrice: '850000', constructionYear: '2005', stampDuty: '31000',
     weeklyRent: '650', loanAmount: '680000', interestRate: '6.2',
@@ -17,9 +16,8 @@ const filled = (over = {}) => {
 };
 const keys = (issues) => issues.map((i) => `${i.field}:${i.key}`);
 
-test('initial draft: locale from argument, documented defaults, one owner at 100%', () => {
-  const d = initialDraft('es');
-  assert.equal(d.locale, 'es');
+test('initial draft: documented defaults, one owner at 100%', () => {
+  const d = initialDraft();
   assert.equal(d.councilPerQuarter, '450');
   assert.equal(d.waterPerQuarter, '300');
   assert.equal(d['owners.0.ownershipPercentage'], '100');
@@ -35,11 +33,11 @@ test('a complete draft converts to a valid WizardState with quarterly amounts', 
 });
 
 test('step 1 (address) is optional; later missing fields do not block it', () => {
-  assert.deepEqual(stepIssues(initialDraft('en'), 0), []);
+  assert.deepEqual(stepIssues(initialDraft(), 0), []);
 });
 
 test('step 2 requires price; a number field left empty gives the generic required key', () => {
-  const issues = stepIssues(initialDraft('en'), 1);
+  const issues = stepIssues(initialDraft(), 1);
   assert.ok(keys(issues).includes('purchasePrice:error.required'));
   assert.deepEqual(stepIssues(filled(), 1), []);
 });
@@ -102,9 +100,9 @@ test('removing an owner reindexes the rest', () => {
   assert.equal(d['owners.1.name'], undefined);
 });
 
-test('every label, help, step title and option key used by the steps exists in both dictionaries', () => {
+test('every label, help, step title and option key used by the steps exists in the dictionary', () => {
   for (const step of STEPS) {
-    assert.ok(step.titleKey in en && step.titleKey in es, step.titleKey);
-    for (const f of step.fields) for (const k of [f.labelKey, f.helpKey, ...(f.options ?? []).map((o) => o.labelKey)]) if (k) assert.ok(k in en && k in es, k);
+    assert.ok(step.titleKey in en, step.titleKey);
+    for (const f of step.fields) for (const k of [f.labelKey, f.helpKey, ...(f.options ?? []).map((o) => o.labelKey)]) if (k) assert.ok(k in en, k);
   }
 });

@@ -1,12 +1,5 @@
 {
-  "en": {
-    "version": "0.1-draft",
-    "status": "DRAFT - NOT REVIEWED BY AN AUSTRALIAN LAWYER OR TAX AGENT - DO NOT SHOW TO CLIENTS",
-    "text": "This is an illustration only, based on the assumptions listed with it and on general tax rules. It is not tax advice, financial product advice or a recommendation, and it does not take your full personal circumstances into account. Real results depend on the actual figures and on tax law at the time. Speak to a registered tax agent or licensed financial adviser before making any decision."
-  },
-  "es": {
-    "version": "0.1-draft",
-    "status": "BORRADOR - SIN REVISAR POR UN ABOGADO NI UN TAX AGENT AUSTRALIANO - NO MOSTRAR A CLIENTES",
-    "text": "Esto es solo una ilustración, basada en los supuestos que la acompañan y en reglas fiscales generales. No es asesoría fiscal ni asesoría de productos financieros ni una recomendación, y no tiene en cuenta todas tus circunstancias personales. Los resultados reales dependen de las cifras reales y de la ley fiscal vigente en ese momento. Consulta a un tax agent registrado o a un asesor financiero con licencia antes de tomar cualquier decisión."
-  }
+  "version": "0.1-draft",
+  "status": "DRAFT - NOT REVIEWED BY AN AUSTRALIAN LAWYER OR TAX AGENT - DO NOT SHOW TO CLIENTS",
+  "text": "This is an illustration only, based on the assumptions listed with it and on general tax rules. It is not tax advice, financial product advice or a recommendation, and it does not take your full personal circumstances into account. Real results depend on the actual figures and on tax law at the time. Speak to a registered tax agent or licensed financial adviser before making any decision."
 }

@@ -1,4 +1,4 @@
-// English dictionary (source of truth for keys). Australian tax terms stay in English in every language.
+// English dictionary: the app is English only, and all user-facing text lives here.
 export const en = {
   'propertyType.house': 'House',
   'propertyType.house_on_land': 'House on Land',
@@ -31,7 +31,6 @@ export const en = {
   'term.divisionHelp': 'Div 40 / Div 43: ATO depreciation rules for equipment and for the building structure.',
   'app.title': 'Investment analysis (Australia)',
   'app.demo': 'Demo: figures not validated. Formulas have not been checked by a tax agent; some tax tables are unverified and depreciation is a rough estimate. Not tax advice.',
-  'app.lang': 'Language',
   'nav.print': 'Print / save as PDF',
   'nav.back': 'Back',
   'nav.next': 'Next',

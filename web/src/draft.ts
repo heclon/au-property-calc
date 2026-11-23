@@ -5,11 +5,11 @@ import type { PropertyType } from '../../contracts/contracts.ts';
 import { PROPERTY_TYPES } from '../../contracts/contracts.ts';
 import { stateFromPostcode } from '../../contracts/state-resolver.ts';
 import { WizardStateSchema, defaultStrataPerQuarter, wizardRuleIssues } from '../../contracts/wizard.ts';
-import type { Locale, WizardState } from '../../contracts/wizard.ts';
+import type { WizardState } from '../../contracts/wizard.ts';
 import type { DictKey } from './i18n/en.ts';
 
 export type Draft = Record<string, string | boolean>;
-export interface Option { value: string; labelKey?: DictKey; label?: string; disabled?: boolean } // label = literal text that is the same in every language (state codes)
+export interface Option { value: string; labelKey?: DictKey; label?: string; disabled?: boolean } // label = literal text (state codes)
 export interface FieldSpec {
   name: string; // owner fields use 'owners.#.<field>' as a template
   kind: 'text' | 'number' | 'select' | 'checkbox';
@@ -89,9 +89,9 @@ const ownerDefaults = (i: number, pct: string): Draft => ({
   [`owners.${i}.hasPrivateHealthInsurance`]: false, [`owners.${i}.isForeignResident`]: false, [`owners.${i}.hasSpouse`]: false, [`owners.${i}.spouseIncome`]: '', [`owners.${i}.dependantChildren`]: '',
 });
 
-export function initialDraft(locale: Locale): Draft {
+export function initialDraft(): Draft {
   return {
-    locale, taxYear: '2026-27', 'address.line': '', 'address.suburb': '', 'address.state': '', 'address.postcode': '',
+    taxYear: '2026-27', 'address.line': '', 'address.suburb': '', 'address.state': '', 'address.postcode': '',
     propertyType: 'house', purchasePrice: '', landValue: '', constructionCost: '', usage: 'investment', constructionYear: '', isBrandNew: false,
     stampDuty: '', councilPerQuarter: '450', waterPerQuarter: '300', strataPerQuarter: '', landTax: '', landlordInsurance: '', repairsAndMaintenance: '', propertyManagementFeePercent: '',
     weeklyRent: '', occupancyWeeks: '50', loanAmount: '', interestRate: '', loanType: 'principal_and_interest', loanTermYears: '30',
@@ -178,7 +178,7 @@ export function draftToCandidate(d: Draft): Record<string, unknown> {
     };
   });
   const candidate: Record<string, unknown> = {
-    locale: d.locale, taxYear: d.taxYear, propertyType: d.propertyType, purchasePrice: n('purchasePrice'), landValue: n('landValue'), constructionCost: n('constructionCost'),
+    taxYear: d.taxYear, propertyType: d.propertyType, purchasePrice: n('purchasePrice'), landValue: n('landValue'), constructionCost: n('constructionCost'),
     usage: shown('usage') ? d.usage : 'investment', isBrandNew: shown('isBrandNew') ? d.isBrandNew === true : false, constructionYear: n('constructionYear'), stampDuty: n('stampDuty'),
     councilPerQuarter: n('councilPerQuarter'), waterPerQuarter: n('waterPerQuarter'), strataPerQuarter: shown('strataPerQuarter') ? n('strataPerQuarter') : undefined,
     landTax: n('landTax'), landlordInsurance: n('landlordInsurance'), repairsAndMaintenance: n('repairsAndMaintenance'), propertyManagementFeePercent: n('propertyManagementFeePercent'),

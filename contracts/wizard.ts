@@ -1,12 +1,7 @@
 // Wizard form state. Recurring bills are captured PER QUARTER (how people think of them); toCalcRequest converts to the engine's annual figures.
-// `locale` is a UI concern only: it never reaches the CalcRequest or the engine.
 import { z } from 'zod';
 import { OWNERSHIP_TOLERANCE, AddressSchema, DepreciationSchema, ExpensesSchema, LoanSchema, OwnerSchema, PropertySchema, PropertyTypeSchema, TaxYearSchema } from './contracts.ts';
 import type { CalcRequestInput, PropertyType } from './contracts.ts';
-
-export const LOCALES = ['en', 'es'] as const;
-export const LocaleSchema = z.enum(LOCALES);
-export type Locale = z.infer<typeof LocaleSchema>;
 
 const money = z.number().finite().nonnegative();
 export const QUARTERS_PER_YEAR = 4;
@@ -42,7 +37,6 @@ export function wizardRuleIssues(s: {
 
 export const WizardStateSchema = z
   .strictObject({
-    locale: LocaleSchema.default('en'),
     taxYear: TaxYearSchema.default('2026-27'),
     address: AddressSchema.optional(),
     propertyType: PropertyTypeSchema,
