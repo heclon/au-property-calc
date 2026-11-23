@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investment analysis (AU) - demo</title>
+<style>
+  :root { --ink:#0b1233; --mute:#4a5578; --line:#dde3f3; --bg:#f6f8fd; --brand:#050c8d; --warn:#b42318; --good:#067647; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1000px; margin:0 auto; padding:16px; }
+  h1 { font-size:20px; margin:8px 0 4px; } h2 { font-size:15px; margin:18px 0 6px; }
+  .warn { background:#fef3f2; color:var(--warn); border:1px solid #fecdca; border-radius:8px; padding:10px 12px; font-size:13px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; } @media (max-width:760px){ .grid{ grid-template-columns:1fr; } }
+  textarea { width:100%; height:420px; font:12px/1.4 ui-monospace, monospace; border:1px solid var(--line); border-radius:8px; padding:8px; }
+  button { background:var(--brand); color:#fff; border:0; border-radius:8px; padding:9px 14px; font:inherit; cursor:pointer; margin-top:8px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; background:#fff; border:1px solid var(--line); border-radius:8px; }
+  th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:right; } th:first-child, td:first-child { text-align:left; } th { background:#ebeff9; }
+  .neg { color:var(--warn); } .pos { color:var(--good); }
+  ul { margin:6px 0; padding-left:18px; font-size:12px; color:var(--mute); } #err { color:var(--warn); white-space:pre-wrap; font-size:13px; }
+  .disc { margin-top:16px; font-size:12px; color:var(--mute); border-top:1px solid var(--line); padding-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Investment analysis (Australia)</h1>
+  <div class="warn"><strong>Demo — figures not validated.</strong> Formulas come from a draft and have not been checked by a tax agent; some tax-table sections are unverified and depreciation is a rough estimate. Do not present as tax advice.</div>
+  <div class="grid">
+    <div>
+      <h2>Inputs (JSON)</h2>
+      <textarea id="req" spellcheck="false"></textarea>
+      <button id="go">Calculate</button>
+      <div id="err"></div>
+    </div>
+    <div id="out"><h2>Result</h2><p style="color:var(--mute)">Press Calculate.</p></div>
+  </div>
+</main>
+<script>
+const SAMPLE = {
+  taxYear: '2026-27',
+  property: { purchasePrice: 850000, propertyType: 'unit', isBrandNew: false, constructionYear: 2005, weeklyRent: 650, occupancyWeeks: 50 },
+  loan: { loanAmount: 680000, interestRate: 6.2, loanType: 'principal_and_interest', loanTermYears: 30 },
+  expenses: { propertyManagementFeePercent: 7.7, councilRates: 1500, waterRates: 900, strataFees: 4800, landTax: 0, landlordInsurance: 700, repairsAndMaintenance: 1200 },
+  depreciation: { useAutoEstimate: true },
+  owners: [
+    { ownerId: 'a', name: 'Alex', ownershipPercentage: 50, annualTaxableIncome: 140000, hasPrivateHealthInsurance: true, isForeignResident: false },
+    { ownerId: 'b', name: 'Sam', ownershipPercentage: 50, annualTaxableIncome: 70000, hasPrivateHealthInsurance: false, isForeignResident: false }
+  ]
+};
+const $ = (id) => document.getElementById(id);
+const money = (n) => (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-AU', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const cls = (n) => (n < 0 ? 'neg' : n > 0 ? 'pos' : '');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+$('req').value = JSON.stringify(SAMPLE, null, 2);
+
+function row(label, cells, fmt = money, colour = false) {
+  return `<tr><td>${esc(label)}</td>${cells.map((c) => `<td class="${colour ? cls(c) : ''}">${fmt(c)}</td>`).join('')}</tr>`;
+}
+
+function render(r) {
+  const names = r.owners.map((o) => `${esc(o.name)} (${o.ownershipPercentage}%)`);
+  const c = r.combined, p = r.property;
+  $('out').innerHTML = `
+    <h2>Per owner (tax year ${esc(r.meta.taxYear)})</h2>
+    <table><thead><tr><th></th>${names.map((n) => `<th>${n}</th>`).join('')}<th>Combined</th></tr></thead><tbody>
+      ${row('Pre-tax cash flow / yr', [...r.owners.map((o) => o.preTaxCashFlow), c.preTaxCashFlow], money, true)}
+      ${row('Net rental position (taxable)', [...r.owners.map((o) => o.netRentalPosition), c.netRentalPosition], money, true)}
+      ${row('Tax without property', [...r.owners.map((o) => o.taxWithoutProperty.total), r.owners.reduce((s, o) => s + o.taxWithoutProperty.total, 0)])}
+      ${row('Tax with property', [...r.owners.map((o) => o.taxWithProperty.total), r.owners.reduce((s, o) => s + o.taxWithProperty.total, 0)])}
+      ${row('Tax saving', [...r.owners.map((o) => o.taxSaving), c.taxSaving], money, true)}
+      ${row('After-tax cash flow / yr', [...r.owners.map((o) => o.afterTaxCashFlowAnnual), c.afterTaxCashFlowAnnual], money, true)}
+      ${row('After-tax cash flow / week', [...r.owners.map((o) => o.afterTaxCashFlowWeekly), c.afterTaxCashFlowWeekly], money, true)}
+    </tbody></table>
+    <h2>Property</h2>
+    <table><tbody>
+      ${row('Gross rent collected / yr', [p.grossAnnualRent])}${row('Operating expenses / yr', [p.operatingExpenses])}
+      ${row('Loan payments / yr (P+I)', [p.annualLoanPayments])}${row('Loan interest (deductible) / yr', [p.annualLoanInterest])}
+      ${row('Depreciation Div 40 / Div 43', [p.div40, p.div43])}
+      ${row('Gross rental yield', [c.grossRentalYieldPercent], (n) => n.toFixed(2) + '%')}${row('Net rental yield', [c.netRentalYieldPercent], (n) => n.toFixed(2) + '%')}
+      ${row('Weekly out-of-pocket cost (after tax)', [c.weeklyOutOfPocketCost], money, false)}
+    </tbody></table>
+    <h2>Assumptions</h2><ul>${r.meta.assumptions.map((a) => `<li>${esc(a.message)}</li>`).join('')}</ul>
+    <div class="disc"><strong>${esc(r.meta.disclaimer.status)}</strong><br>${esc(r.meta.disclaimer.text)}<br>tables ${esc(r.meta.taxTableVersion)} - engine ${esc(r.meta.engineVersion)} - inputs ${esc(r.meta.inputsHash)}</div>`;
+}
+
+$('go').onclick = async () => {
+  $('err').textContent = '';
+  let body;
+  try { body = JSON.parse($('req').value); } catch (e) { $('err').textContent = 'Invalid JSON: ' + e.message; return; }
+  const res = await fetch('calc'.replace(/^/, new URL('.', location.href).pathname.replace(/\/?$/, '/')), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const json = await res.json();
+  if (!res.ok) { $('err').textContent = (json.issues ? json.issues.map((i) => (i.path || '(request)') + ': ' + i.message).join('\n') : json.error); return; }
+  render(json);
+};
+</script>
+</body>
+</html>

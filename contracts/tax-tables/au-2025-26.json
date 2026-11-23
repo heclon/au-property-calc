@@ -1,0 +1,43 @@
+{
+  "taxYear": "2025-26",
+  "startsOn": "2025-07-01",
+  "endsOn": "2026-06-30",
+  "verifiedOn": "2026-11-16",
+  "residentScale": {
+    "verified": true,
+    "source": "https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents",
+    "note": "Excludes Medicare levy and surcharge. Applies to residents for the full year with the tax-free threshold.",
+    "brackets": [
+      { "from": 0, "to": 18200, "base": 0, "rate": 0 },
+      { "from": 18200, "to": 45000, "base": 0, "rate": 0.16 },
+      { "from": 45000, "to": 135000, "base": 4288, "rate": 0.3 },
+      { "from": 135000, "to": 190000, "base": 31288, "rate": 0.37 },
+      { "from": 190000, "to": null, "base": 51638, "rate": 0.45 }
+    ]
+  },
+  "foreignResidentScale": {
+    "verified": true,
+    "source": "https://www.ato.gov.au/tax-rates-and-codes/tax-rates-foreign-residents",
+    "note": "No tax-free threshold. Foreign residents do not pay the Medicare levy.",
+    "brackets": [
+      { "from": 0, "to": 135000, "base": 0, "rate": 0.3 },
+      { "from": 135000, "to": 190000, "base": 40500, "rate": 0.37 },
+      { "from": 190000, "to": null, "base": 60850, "rate": 0.45 }
+    ]
+  },
+  "medicareLevy": {
+    "verified": true,
+    "source": "https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents",
+    "note": "2% of taxable income. The low-income reduction is NOT modelled; see assumptions in every result.",
+    "rate": 0.02,
+    "appliesToForeignResidents": false
+  },
+  "medicareLevySurcharge": {
+    "verified": false,
+    "source": "https://www.ato.gov.au/individuals-and-families/medicare-and-private-health-insurance/medicare-levy-surcharge/medicare-levy-surcharge-income-thresholds-and-rates",
+    "note": "Single thresholds read from the ATO page. Family base ($202,000, plus $1,500 per dependent child after the first) was read for the current year; the family tier limits and the 2025-26 versus 2026-27 split are derived as 2x the single tiers and must be confirmed against the ATO page before release.",
+    "rates": [0, 0.01, 0.0125, 0.015],
+    "single": { "tier1From": 101000, "tier2From": 118000, "tier3From": 158000 },
+    "family": { "tier1From": 202000, "tier2From": 236000, "tier3From": 316000, "extraPerDependentAfterFirst": 1500 }
+  }
+}
