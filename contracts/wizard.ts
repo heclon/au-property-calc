@@ -1,7 +1,7 @@
 // Wizard form state. Recurring bills are captured PER QUARTER (how people think of them); toCalcRequest converts to the engine's annual figures.
 // `locale` is a UI concern only: it never reaches the CalcRequest or the engine.
 import { z } from 'zod';
-import { AddressSchema, DepreciationSchema, ExpensesSchema, LoanSchema, OwnerSchema, PropertySchema, PropertyTypeSchema, TaxYearSchema } from './contracts.ts';
+import { OWNERSHIP_TOLERANCE, AddressSchema, DepreciationSchema, ExpensesSchema, LoanSchema, OwnerSchema, PropertySchema, PropertyTypeSchema, TaxYearSchema } from './contracts.ts';
 import type { CalcRequestInput, PropertyType } from './contracts.ts';
 
 export const LOCALES = ['en', 'es'] as const;
@@ -16,6 +16,29 @@ export const DEFAULT_STRATA_PER_QUARTER = 1250;
 
 const STRATA_TYPES: readonly PropertyType[] = ['apartment', 'commercial'];
 export const defaultStrataPerQuarter = (type: PropertyType): number => (type === 'apartment' ? DEFAULT_STRATA_PER_QUARTER : 0);
+
+export interface RuleIssue { path: string; code: string }
+
+/** Cross-field rules, usable on partially filled forms (undefined = not entered yet) so the UI can validate step by step. */
+export function wizardRuleIssues(s: {
+  propertyType?: PropertyType;
+  purchasePrice?: number;
+  landValue?: number;
+  loanAmount?: number;
+  owners?: { ownershipPercentage?: number }[];
+}): RuleIssue[] {
+  const out: RuleIssue[] = [];
+  const price = typeof s.purchasePrice === 'number' && Number.isFinite(s.purchasePrice) ? s.purchasePrice : undefined;
+  if (s.propertyType === 'house_on_land') {
+    if (s.landValue === undefined) out.push({ path: 'landValue', code: 'LAND_VALUE_REQUIRED' });
+    else if (price !== undefined && s.landValue >= price) out.push({ path: 'landValue', code: 'LAND_VALUE_TOO_HIGH' });
+  }
+  if (price !== undefined && typeof s.loanAmount === 'number' && s.loanAmount > price) out.push({ path: 'loanAmount', code: 'LOAN_EXCEEDS_PRICE' });
+  const pcts = s.owners?.map((o) => o.ownershipPercentage);
+  if (pcts && pcts.every((p) => typeof p === 'number' && Number.isFinite(p)) && Math.abs((pcts as number[]).reduce((a, b) => a + b, 0) - 100) > OWNERSHIP_TOLERANCE)
+    out.push({ path: 'owners', code: 'OWNERSHIP_NOT_100' });
+  return out;
+}
 
 export const WizardStateSchema = z
   .strictObject({
@@ -49,11 +72,7 @@ export const WizardStateSchema = z
     owners: z.array(OwnerSchema).min(1).max(6),
   })
   .superRefine((s, ctx) => {
-    const fail = (path: string, code: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message, params: { code } });
-    if (s.propertyType === 'house_on_land') {
-      if (s.landValue === undefined) fail('landValue', 'LAND_VALUE_REQUIRED', 'landValue is required for house_on_land');
-      else if (s.landValue >= s.purchasePrice) fail('landValue', 'LAND_VALUE_TOO_HIGH', 'landValue must be below purchasePrice');
-    }
+    for (const r of wizardRuleIssues(s)) ctx.addIssue({ code: 'custom', path: [r.path], message: r.code, params: { code: r.code } });
   });
 
 export type WizardState = z.infer<typeof WizardStateSchema>;

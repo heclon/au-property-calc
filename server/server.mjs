@@ -42,7 +42,7 @@ export function createAuTaxServer() {
       if (req.method === 'POST' && pathname === '/m/au-tax/calc') return send(res, 200, calculate(await readJson(req)));
       return send(res, 404, { error: 'not found' });
     } catch (error) {
-      if (error instanceof ZodError) return send(res, 422, { error: 'validation', issues: error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) });
+      if (error instanceof ZodError) return send(res, 422, { error: 'validation', issues: error.issues.map((i) => ({ path: i.path.join('.'), code: i.params?.code ?? i.code, message: i.message })) });
       if (error.status) return send(res, error.status, { error: error.message });
       console.error('au-tax error:', error.message);
       return send(res, 500, { error: 'internal error' });

@@ -7,4 +7,4 @@ export function formatNumber(value: number, locale: Locale, decimals = 2): strin
   // useGrouping 'always': es-ES skips the separator on 4-digit numbers by default, but we want 1.250,00.
   return new Intl.NumberFormat(TAGS[locale], { minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: 'always' }).format(value);
 }
-export const formatAud = (value: number, locale: Locale): string => `${formatNumber(value, locale)} AUD`;
+export const formatAud = (value: number, locale: Locale, decimals = 2): string => `${formatNumber(value, locale, decimals)} AUD`;

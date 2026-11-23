@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investment analysis (AU)</title>
+<style>
+  :root { --ink:#0b1233; --mute:#4a5578; --line:#dde3f3; --bg:#f6f8fd; --brand:#050c8d; --warn:#b42318; --good:#067647; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  h1 { font-size:20px; margin:8px 0; } h2 { font-size:17px; margin:12px 0 8px; } h3 { font-size:14px; margin:16px 0 6px; }
+  .warn { background:#fef3f2; color:var(--warn); border:1px solid #fecdca; border-radius:8px; padding:10px 12px; font-size:13px; margin:8px 0; }
+  .steps { display:flex; gap:4px; flex-wrap:wrap; padding:0; list-style:none; margin:8px 0; font-size:12px; }
+  .steps li { padding:3px 8px; border-radius:99px; background:#ebeff9; color:var(--mute); } .steps li.on { background:var(--brand); color:#fff; } .steps li.done { background:#d1e9ff; color:var(--ink); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .field { display:block; margin:10px 0; } .field > span { display:block; font-size:13px; font-weight:600; margin-bottom:3px; }
+  .field.check { display:flex; gap:8px; align-items:center; } .field.check > span { margin:0; }
+  input[type=text], input[type=number], select { width:100%; padding:8px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  input[aria-invalid=true], select[aria-invalid=true] { border-color:var(--warn); }
+  .help { font-size:12px; color:var(--mute); margin-top:2px; } .error { font-size:12px; color:var(--warn); margin-top:2px; } .note { font-size:12px; color:var(--warn); margin-top:4px; }
+  .nav { display:flex; justify-content:space-between; margin-top:14px; }
+  button { background:var(--brand); color:#fff; border:0; border-radius:8px; padding:9px 14px; font:inherit; cursor:pointer; } button.ghost { background:#ebeff9; color:var(--ink); }
+  .owner { border-top:1px solid var(--line); margin-top:12px; padding-top:4px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; background:#fff; border:1px solid var(--line); margin:6px 0; }
+  th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:right; } th:first-child, td:first-child { text-align:left; } th { background:#ebeff9; }
+  .neg { color:var(--warn); } .pos { color:var(--good); } ul.assume { font-size:12px; color:var(--mute); padding-left:18px; }
+  .disc { margin-top:14px; font-size:12px; color:var(--mute); border-top:1px solid var(--line); padding-top:8px; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

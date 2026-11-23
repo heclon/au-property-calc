@@ -14,9 +14,9 @@ test('en.ts and es.ts have exactly the same keys and no empty values', () => {
 
 test('every property type, error code and assumption code in the source has a translation', () => {
   for (const t of PROPERTY_TYPES) assert.ok(`propertyType.${t}` in en, t);
-  const src = ['engine', 'contracts'].flatMap((d) => readdirSync(new URL(`../${d}/`, import.meta.url)).filter((f) => f.endsWith('.ts')).map((f) => readFileSync(new URL(`../${d}/${f}`, import.meta.url), 'utf8'))).join('\n');
-  for (const m of src.matchAll(/code: '([A-Z0-9_]+)'/g)) if (m[1] !== 'custom') assert.ok(`assumption.${m[1]}` in en, `assumption.${m[1]}`);
-  for (const m of src.matchAll(/fail\([^)]*?'([A-Z_]{6,})'/g)) assert.ok(`error.${m[1]}` in en, `error.${m[1]}`);
+  const read = (dir) => readdirSync(new URL(`../${dir}/`, import.meta.url)).filter((f) => f.endsWith('.ts')).map((f) => readFileSync(new URL(`../${dir}/${f}`, import.meta.url), 'utf8')).join('\n');
+  for (const m of read('engine').matchAll(/code: '([A-Z0-9_]+)'/g)) assert.ok(`assumption.${m[1]}` in en, `assumption.${m[1]}`);
+  for (const m of read('contracts').matchAll(/(?:code: |fail\([^)]*?)'([A-Z][A-Z0-9_]{5,})'/g)) assert.ok(`error.${m[1]}` in en, `error.${m[1]}`);
 });
 
 test('currency and number format per locale, always AUD', () => {
