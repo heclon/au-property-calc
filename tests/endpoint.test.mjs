@@ -11,7 +11,7 @@ before(async () => {
 after(() => server.close());
 
 const good = {
-  property: { purchasePrice: 850000, propertyType: 'unit', isBrandNew: false, constructionYear: 2005, weeklyRent: 650 },
+  property: { purchasePrice: 850000, propertyType: 'apartment', isBrandNew: false, constructionYear: 2005, weeklyRent: 650 },
   loan: { loanAmount: 680000, interestRate: 6.2, loanType: 'principal_and_interest' },
   depreciation: { useAutoEstimate: true },
   owners: [

@@ -12,9 +12,28 @@ const percent = z.number().finite().min(0).max(100);
 
 // ---------- request ----------
 
+export const PROPERTY_TYPES = ['house', 'house_on_land', 'apartment', 'land', 'commercial'] as const;
+export const PropertyTypeSchema = z.enum(PROPERTY_TYPES);
+export type PropertyType = z.infer<typeof PropertyTypeSchema>;
+export const AU_STATES = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'ACT', 'NT'] as const;
+
+export const AddressSchema = z.strictObject({
+  line: z.string().min(1),
+  suburb: z.string().min(1),
+  state: z.enum(AU_STATES),
+  postcode: z.string().regex(/^\d{4}$/),
+});
+
+export const StampDutySchema = z.strictObject({
+  amount: money,
+  source: z.enum(['manual', 'table']), // 'table' is reserved for the per-state tables (phase 5)
+});
+
 export const PropertySchema = z.strictObject({
   purchasePrice: money.positive(),
-  propertyType: z.enum(['house', 'unit', 'townhouse']),
+  propertyType: PropertyTypeSchema,
+  landValue: money.positive().optional(), // house_on_land: stamp duty is paid on this; building base = purchasePrice - landValue
+  constructionCost: money.optional(), // house_on_land: informational (build contract)
   usage: z.enum(['investment', 'owner_occupier']).default('investment'),
   isBrandNew: z.boolean(), // Div 40: new residential plant and equipment can be depreciated; second-hand after 9 May 2017 generally cannot
   constructionYear: z.number().int().min(1800).max(2100), // Div 43: 2.5% when construction started after 15 September 1987
@@ -73,8 +92,19 @@ export const CalcRequestSchema = z
     expenses: ExpensesSchema.default(() => ExpensesSchema.parse({})),
     depreciation: DepreciationSchema,
     owners: z.array(OwnerSchema).min(1).max(6),
+    address: AddressSchema.optional(),
+    stampDuty: StampDutySchema.optional(),
   })
   .superRefine((request, ctx) => {
+    // Issues carry a stable `params.code`; the UI translates by code, never by message text.
+    const fail = (path: (string | number)[], code: string, message: string) => ctx.addIssue({ code: 'custom', path, message, params: { code } });
+    const { propertyType, landValue, purchasePrice } = request.property;
+    if (propertyType === 'house_on_land') {
+      if (landValue === undefined) fail(['property', 'landValue'], 'LAND_VALUE_REQUIRED', 'landValue is required for house_on_land');
+      else if (landValue >= purchasePrice) fail(['property', 'landValue'], 'LAND_VALUE_TOO_HIGH', 'landValue must be below purchasePrice');
+    }
+    if (request.expenses.strataFees > 0 && !['apartment', 'commercial'].includes(propertyType))
+      fail(['expenses', 'strataFees'], 'STRATA_NOT_APPLICABLE', `strataFees do not apply to ${propertyType}`);
     const total = request.owners.reduce((sum, owner) => sum + owner.ownershipPercentage, 0);
     if (Math.abs(total - 100) > OWNERSHIP_TOLERANCE)
       ctx.addIssue({ code: 'custom', path: ['owners'], message: `ownershipPercentage must add up to exactly 100 (got ${total})` });
@@ -139,6 +169,12 @@ export const CalcResultSchema = z.strictObject({
     div43: z.number(),
   }),
   owners: z.array(OwnerResultSchema).min(1),
+  upfront: z.strictObject({
+    deposit: z.number(), // purchasePrice - loanAmount
+    stampDuty: z.number(),
+    total: z.number(), // cash needed up front: deposit + stamp duty
+    stampDutySource: z.enum(['manual', 'table', 'none']),
+  }),
   combined: z.strictObject({
     preTaxCashFlow: z.number(),
     netRentalPosition: z.number(),

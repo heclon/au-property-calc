@@ -6,7 +6,7 @@ import { loanYearOne } from '../engine/loan.ts';
 
 const sydney = (over = {}) => ({
   taxYear: '2026-27',
-  property: { purchasePrice: 850000, propertyType: 'unit', isBrandNew: false, constructionYear: 2005, weeklyRent: 650 },
+  property: { purchasePrice: 850000, propertyType: 'apartment', isBrandNew: false, constructionYear: 2005, weeklyRent: 650 },
   loan: { loanAmount: 680000, interestRate: 6.2, loanType: 'principal_and_interest' },
   expenses: { propertyManagementFeePercent: 7.7, councilRates: 1500, waterRates: 900, strataFees: 4800, landlordInsurance: 700, repairsAndMaintenance: 1200 },
   depreciation: { useAutoEstimate: true },
@@ -81,12 +81,12 @@ test('negative gearing does not reduce the Medicare levy surcharge', () => {
 });
 
 test('depreciation: brand-new gets Div 40, older than 1988 gets no Div 43, manual values win', () => {
-  const fresh = calculate(sydney({ property: { purchasePrice: 850000, propertyType: 'unit', isBrandNew: true, constructionYear: 2025, weeklyRent: 650 } }));
+  const fresh = calculate(sydney({ property: { purchasePrice: 850000, propertyType: 'apartment', isBrandNew: true, constructionYear: 2025, weeklyRent: 650 } }));
   assert.ok(fresh.property.div40 > 0 && fresh.property.div43 > 0);
-  const old = calculate(sydney({ property: { purchasePrice: 850000, propertyType: 'house', isBrandNew: false, constructionYear: 1975, weeklyRent: 650 } }));
+  const old = calculate(sydney({ property: { purchasePrice: 850000, propertyType: 'house', isBrandNew: false, constructionYear: 1975, weeklyRent: 650 }, expenses: { strataFees: 0 } }));
   assert.equal(old.property.div43, 0);
   assert.equal(old.property.div40, 0);
-  const cutoff = calculate(sydney({ property: { purchasePrice: 850000, propertyType: 'house', isBrandNew: false, constructionYear: 1987, weeklyRent: 650 } }));
+  const cutoff = calculate(sydney({ property: { purchasePrice: 850000, propertyType: 'house', isBrandNew: false, constructionYear: 1987, weeklyRent: 650 }, expenses: { strataFees: 0 } }));
   assert.ok(cutoff.meta.assumptions.some((a) => a.code === 'DIV43_1987_CUTOFF'));
   const manual = calculate(sydney({ depreciation: { useAutoEstimate: false, manualDiv40: 1000, manualDiv43: 3000 } }));
   assert.equal(manual.property.div40, 1000);
@@ -94,7 +94,7 @@ test('depreciation: brand-new gets Div 40, older than 1988 gets no Div 43, manua
 });
 
 test('owner-occupied: no rent, no deductions, no tax effect', () => {
-  const r = calculate(sydney({ property: { purchasePrice: 850000, propertyType: 'unit', usage: 'owner_occupier', isBrandNew: false, constructionYear: 2005, weeklyRent: 0 } }));
+  const r = calculate(sydney({ property: { purchasePrice: 850000, propertyType: 'apartment', usage: 'owner_occupier', isBrandNew: false, constructionYear: 2005, weeklyRent: 0 } }));
   assert.equal(r.property.grossAnnualRent, 0);
   assert.ok(r.owners.every((o) => o.taxSaving === 0 && o.netRentalPosition === 0));
   assert.ok(r.combined.afterTaxCashFlowAnnual < 0);

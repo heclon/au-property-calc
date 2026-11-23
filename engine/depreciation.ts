@@ -2,7 +2,7 @@
 import type { CalcRequest } from '../contracts/contracts.ts';
 
 // Share of the purchase price that is building (the rest is land and cannot be depreciated).
-export const BUILDING_SHARE = { house: 0.4, townhouse: 0.5, unit: 0.6 } as const;
+export const BUILDING_SHARE = { house: 0.4, apartment: 0.6, commercial: 0.5 } as const; // commercial is a provisional guess; house_on_land uses price - landValue; land has none
 export const DIV43_RATE = 0.025; // capital works, construction started after 15 September 1987
 export const DIV40_NEW_PROPERTY_RATE = 0.015; // plant and equipment, brand-new property only
 
@@ -17,14 +17,18 @@ export function estimateDepreciation(request: CalcRequest): DepreciationResult {
   if (property.usage === 'owner_occupier')
     return { div40: 0, div43: 0, assumptions: [{ code: 'OWNER_OCCUPIER_NO_DEPRECIATION', message: 'Owner-occupied: no rental deductions apply.' }] };
 
+  if (property.propertyType === 'land')
+    return { div40: 0, div43: 0, assumptions: [{ code: 'LAND_NO_DEPRECIATION', message: 'Vacant land: nothing to depreciate.', field: 'property.propertyType' }] };
+
   if (!depreciation.useAutoEstimate)
     return { div40: depreciation.manualDiv40 ?? 0, div43: depreciation.manualDiv43 ?? 0, assumptions: [{ code: 'DEPRECIATION_MANUAL', message: 'Depreciation uses the values entered by the user.', field: 'depreciation' }] };
 
   const assumptions: DepreciationResult['assumptions'] = [];
-  const buildingValue = property.purchasePrice * BUILDING_SHARE[property.propertyType];
+  const buildingValue = property.propertyType === 'house_on_land' ? property.purchasePrice - (property.landValue ?? 0) : property.purchasePrice * BUILDING_SHARE[property.propertyType];
+  const buildingBasis = property.propertyType === 'house_on_land' ? 'price minus land value' : `${BUILDING_SHARE[property.propertyType] * 100}% of the price`;
   assumptions.push({
     code: 'DEPRECIATION_ESTIMATE',
-    message: `Quick estimate: building assumed to be ${BUILDING_SHARE[property.propertyType] * 100}% of the price (${property.propertyType}); Div 43 at ${DIV43_RATE * 100}% of that; Div 40 at ${DIV40_NEW_PROPERTY_RATE * 100}% of the price for brand-new property. Replace with a quantity surveyor report.`,
+    message: `Quick estimate: building assumed to be ${buildingBasis} (${property.propertyType}); Div 43 at ${DIV43_RATE * 100}% of that; Div 40 at ${DIV40_NEW_PROPERTY_RATE * 100}% of the price for brand-new property. Replace with a quantity surveyor report.`,
     field: 'depreciation',
   });
 

@@ -9,7 +9,8 @@ import { loanYearOne } from './loan.ts';
 import { incomeTax, medicareLevy, medicareLevySurcharge } from './tax.ts';
 
 export const ENGINE_VERSION = '0.1.0-draft';
-const disclaimer = JSON.parse(readFileSync(new URL('../contracts/disclaimer.json', import.meta.url), 'utf8')) as { version: string; status: string; text: string };
+const disclaimers = JSON.parse(readFileSync(new URL('../contracts/disclaimer.json', import.meta.url), 'utf8')) as Record<'en' | 'es', { version: string; status: string; text: string }>;
+const disclaimer = disclaimers.en; // the UI picks the language itself from disclaimer.json; the result carries English
 
 const round2 = (value: number): number => Math.round((value + Number.EPSILON) * 100) / 100;
 
@@ -41,8 +42,14 @@ export function calculate(input: unknown): CalcResult {
     { code: 'AUTO_DEFAULTS', message: 'Loan term (30 years), occupancy (50 weeks) and unspecified expenses (0) use defaults when not provided.' },
   ];
 
-  const rentCollected = investment ? property.weeklyRent * property.occupancyWeeks : 0;
-  const managementFee = investment ? (expenses.propertyManagementFeePercent / 100) * rentCollected : 0;
+  const isLand = property.propertyType === 'land';
+  if (isLand) assumptions.push({ code: 'LAND_NO_RENT', message: 'Vacant land: no rent is modelled.', field: 'property.propertyType' });
+  if (property.propertyType === 'commercial') assumptions.push({ code: 'COMMERCIAL_NOT_MODELLED', message: 'Commercial property: GST and commercial depreciation rules are not modelled; residential rules are applied.', field: 'property.propertyType' });
+  if (property.propertyType === 'house_on_land') assumptions.push({ code: 'STAMP_DUTY_LAND_ONLY', message: 'House on land: stamp duty is payable on the land value only, not on the construction cost. Enter the amount on that basis.', field: 'stampDuty' });
+  if (!request.stampDuty) assumptions.push({ code: 'STAMP_DUTY_NOT_PROVIDED', message: 'Stamp duty was not provided and is treated as zero in the up-front cash.', field: 'stampDuty' });
+
+  const rentCollected = investment && !isLand ? property.weeklyRent * property.occupancyWeeks : 0;
+  const managementFee = investment && !isLand ? (expenses.propertyManagementFeePercent / 100) * rentCollected : 0;
   const fixedCosts = expenses.councilRates + expenses.waterRates + expenses.strataFees + expenses.landTax + expenses.landlordInsurance + expenses.repairsAndMaintenance;
   const operatingExpenses = managementFee + fixedCosts;
   const loan = loanYearOne(request.loan);
@@ -112,14 +119,20 @@ export function calculate(input: unknown): CalcResult {
       div43: round2(depreciation.div43),
     },
     owners: ownerResults,
+    upfront: {
+      deposit: round2(property.purchasePrice - request.loan.loanAmount),
+      stampDuty: round2(request.stampDuty?.amount ?? 0),
+      total: round2(property.purchasePrice - request.loan.loanAmount + (request.stampDuty?.amount ?? 0)),
+      stampDutySource: request.stampDuty?.source ?? 'none',
+    },
     combined: {
       preTaxCashFlow: round2(sum((o) => o.preTaxCashFlow)),
       netRentalPosition: round2(sum((o) => o.netRentalPosition)),
       taxSaving: round2(sum((o) => o.taxSaving)),
       afterTaxCashFlowAnnual: round2(afterTaxAnnual),
       afterTaxCashFlowWeekly: round2(afterTaxAnnual / 52),
-      grossRentalYieldPercent: investment ? round2(((property.weeklyRent * 52) / property.purchasePrice) * 100) : 0,
-      netRentalYieldPercent: investment ? round2(((rentCollected - operatingExpenses) / property.purchasePrice) * 100) : 0,
+      grossRentalYieldPercent: investment && !isLand ? round2(((property.weeklyRent * 52) / property.purchasePrice) * 100) : 0,
+      netRentalYieldPercent: investment && !isLand ? round2(((rentCollected - operatingExpenses) / property.purchasePrice) * 100) : 0,
       weeklyOutOfPocketCost: round2(-afterTaxAnnual / 52),
     },
   };
