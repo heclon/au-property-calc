@@ -92,3 +92,26 @@ test('?lang=es opens in Spanish; switching language mid-wizard keeps the data', 
   expect(page.url()).toContain('lang=en');
   await next(page); // error text must follow the language too
 });
+
+test('print/PDF button appears with the result, triggers print, and print CSS hides the controls', async ({ page }) => {
+  await page.addInitScript(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
+  await page.goto('/m/au-tax/?lang=es');
+  await next(page);
+  await fill(page, 'purchasePrice', 850000); await fill(page, 'constructionYear', 2005);
+  await next(page); await next(page); await next(page);
+  await fill(page, 'weeklyRent', 650); await fill(page, 'loanAmount', 680000); await fill(page, 'interestRate', 6.2);
+  await next(page); await next(page);
+  await fill(page, 'owners.0.name', 'Alex'); await fill(page, 'owners.0.annualTaxableIncome', 140000);
+  await next(page);
+  await expect(page.locator('#print')).toHaveCount(0); // not before there is a result
+  await page.locator('#calculate').click();
+  await expect(page.locator('#print')).toHaveText('Imprimir / guardar PDF');
+  await page.locator('#print').click();
+  expect(await page.evaluate(() => window.__printed)).toBe(1);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#print')).toBeHidden();
+  await expect(page.locator('.steps')).toBeHidden();
+  await expect(page.locator('#lang')).toBeHidden();
+  await expect(page.locator('.disc')).toBeVisible(); // the legal notice always prints
+  await page.pdf({ path: 'test-results/report-es.pdf', format: 'A4' }); // real PDF render of the print stylesheet
+});

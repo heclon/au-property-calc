@@ -82,6 +82,7 @@ function resultView(): HTMLElement {
     h('p', {}, h('strong', {}, `${tr('r.outOfPocket')}: `), formatAud(r.combined.weeklyOutOfPocketCost, loc())),
     h('h3', {}, tr('r.assumptions')),
     h('ul', { class: 'assume' }, ...r.meta.assumptions.map((a) => h('li', {}, has(`assumption.${a.code}`) ? tr(`assumption.${a.code}` as DictKey) : a.message))),
+    h('button', { type: 'button', id: 'print', class: 'ghost', onclick: () => window.print() }, tr('nav.print')),
     h('div', { class: 'disc' }, h('strong', {}, `${tr('r.disclaimer')} - ${disc.status}`), h('br'), disc.text));
 }
 

@@ -27,6 +27,12 @@
   th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:right; } th:first-child, td:first-child { text-align:left; } th { background:#ebeff9; }
   .neg { color:var(--warn); } .pos { color:var(--good); } ul.assume { font-size:12px; color:var(--mute); padding-left:18px; }
   .disc { margin-top:14px; font-size:12px; color:var(--mute); border-top:1px solid var(--line); padding-top:8px; }
+  @media print {
+    @page { margin: 12mm; }
+    body { background:#fff; } main { max-width:none; padding:0; }
+    .steps, .nav, button, #lang, .help, .field.check input { display:none !important; }
+    .card { border:0; padding:0; } tr { break-inside:avoid; } h3 { break-after:avoid; }
+  }
 </style>
 </head>
 <body>

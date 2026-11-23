@@ -34,6 +34,7 @@ export const es: Record<DictKey, string> = {
   'app.title': 'Análisis de inversión (Australia)',
   'app.demo': 'Demo: cifras sin validar. Las fórmulas no han sido revisadas por un tax agent; algunas tablas fiscales no están verificadas y la depreciación es una estimación aproximada. No es asesoría fiscal.',
   'app.lang': 'Idioma',
+  'nav.print': 'Imprimir / guardar PDF',
   'nav.back': 'Atrás',
   'nav.next': 'Siguiente',
   'nav.calculate': 'Calcular',
