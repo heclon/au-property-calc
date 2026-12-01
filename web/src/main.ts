@@ -26,6 +26,8 @@ const app = document.getElementById('app')!;
 let draft: Draft = initialDraft();
 let step = 0;
 let issues: Issue[] = [];
+let access: { authRequired: boolean; authenticated: boolean } | undefined;
+let loginError: DictKey | undefined;
 let result: { status: 'idle' | 'loading' | 'done' | 'error'; data?: CalcResult; errors?: string[] } = { status: 'idle' };
 const tr = (key: DictKey, vars?: Record<string, string | number>) => t(key, vars);
 
@@ -91,6 +93,7 @@ async function calculate(): Promise<void> {
   try {
     const res = await fetch('/m/au-tax/calc', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(toCalcRequest(s.state)) });
     const json = await res.json();
+    if (res.status === 401) { access = { authRequired: true, authenticated: false }; result = { status: 'idle' }; return render(); }
     if (res.ok) result = { status: 'done', data: json as CalcResult };
     else result = { status: 'error', errors: ((json.issues ?? []) as { code?: string; message: string }[]).map((i) => (i.code && has(`error.${i.code}`) ? tr(`error.${i.code}` as DictKey) : i.message)) };
   } catch {
@@ -111,7 +114,35 @@ function next(): void {
   go(step + 1);
 }
 
+function renderLogin(): void {
+  document.title = tr('app.title');
+  const form = h('form', { class: 'card', onsubmit: (e: Event) => { e.preventDefault(); void signIn(new FormData(e.target as HTMLFormElement).get('password') as string); } },
+    h('h2', {}, tr('login.title')), h('p', { class: 'help' }, tr('login.intro')),
+    h('label', { class: 'field' }, h('span', {}, tr('login.password')), h('input', { type: 'password', name: 'password', autocomplete: 'current-password', required: true, 'aria-invalid': !!loginError })),
+    loginError && h('div', { class: 'error', role: 'alert' }, tr(loginError)),
+    h('button', { type: 'submit' }, tr('login.submit')));
+  app.replaceChildren(h('header', {}, h('h1', {}, tr('app.title'))), form);
+}
+
+async function signIn(password: string): Promise<void> {
+  try {
+    const res = await fetch('/m/au-tax/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password }) });
+    if (res.ok) { loginError = undefined; access = { authRequired: true, authenticated: true }; }
+    else loginError = res.status === 429 ? 'login.locked' : res.status === 401 ? 'login.error' : 'login.failed';
+  } catch { loginError = 'login.failed'; }
+  render();
+}
+
+async function signOut(): Promise<void> {
+  await fetch('/m/au-tax/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => undefined);
+  draft = initialDraft(); step = 0; issues = []; result = { status: 'idle' }; // nothing from this session stays on a shared computer
+  access = { authRequired: true, authenticated: false };
+  render();
+}
+
 function render(): void {
+  if (!access) return void app.replaceChildren(h('p', {}, tr('r.calculating')));
+  if (access.authRequired && !access.authenticated) return renderLogin();
   document.title = tr('app.title');
   const spec = STEPS[step]!;
   const body = h('div', { class: 'card' }, h('h2', {}, tr(spec.titleKey)));
@@ -135,11 +166,15 @@ function render(): void {
     step < STEPS.length - 1 ? h('button', { type: 'button', id: 'next', onclick: next }, tr('nav.next')) : h('span'));
 
   app.replaceChildren(
-    h('header', {}, h('h1', {}, tr('app.title'))),
+    h('header', {}, h('h1', {}, tr('app.title')), access.authRequired && h('button', { type: 'button', class: 'ghost', onclick: () => void signOut() }, tr('nav.logout'))),
     h('div', { class: 'warn' }, tr('app.demo')),
     h('ol', { class: 'steps' }, ...STEPS.map((s, i) => h('li', { class: i === step ? 'on' : i < step ? 'done' : '', ...(i === step && { 'aria-current': 'step' }) }, tr(s.titleKey)))),
     h('p', { class: 'help' }, tr('nav.progress', { n: step + 1, total: STEPS.length })),
     body, nav);
 }
 
-render();
+async function boot(): Promise<void> {
+  try { access = (await (await fetch('/m/au-tax/me')).json()) as typeof access; } catch { access = { authRequired: false, authenticated: true }; } // dev servers without /me behave as open
+  render();
+}
+void boot();

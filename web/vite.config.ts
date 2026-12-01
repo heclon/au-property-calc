@@ -4,6 +4,6 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   root: 'web',
   base: '/m/au-tax/',
-  server: { host: '127.0.0.1', port: 5173, strictPort: true, proxy: { '/m/au-tax/calc': `http://127.0.0.1:${process.env.AUTAX_PORT ?? 8795}` } },
+  server: { host: '127.0.0.1', port: 5173, strictPort: true, proxy: { '^/m/au-tax/(calc|me|login|logout|tax-years)$': `http://127.0.0.1:${process.env.AUTAX_PORT ?? 8795}` } },
   build: { outDir: 'dist', emptyOutDir: true },
 });
