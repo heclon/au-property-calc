@@ -45,6 +45,10 @@ export function calculate(input: unknown): CalcResult {
   if (isLand) assumptions.push({ code: 'LAND_NO_RENT', message: 'Vacant land: no rent is modelled.', field: 'property.propertyType' });
   if (property.propertyType === 'commercial') assumptions.push({ code: 'COMMERCIAL_NOT_MODELLED', message: 'Commercial property: GST and commercial depreciation rules are not modelled; residential rules are applied.', field: 'property.propertyType' });
   if (property.propertyType === 'house_on_land') assumptions.push({ code: 'STAMP_DUTY_LAND_ONLY', message: 'House on land: stamp duty is payable on the land value only, not on the construction cost. Enter the amount on that basis.', field: 'stampDuty' });
+  if (request.stampDuty?.source === 'table') {
+    assumptions.push({ code: 'STAMP_DUTY_TABLE_ESTIMATE', message: 'Stamp duty is an estimate from the state general-rate table for a standard investment purchase. It excludes concessions, exemptions and foreign surcharges: confirm the exact amount with the state revenue office.', field: 'stampDuty' });
+    if (request.owners.some((o) => o.isForeignResident)) assumptions.push({ code: 'STAMP_DUTY_FOREIGN_SURCHARGE_EXCLUDED', message: 'A foreign-resident owner may owe an additional foreign purchaser surcharge on residential property; it is not included in this estimate.', field: 'stampDuty' });
+  }
   if (!request.stampDuty) assumptions.push({ code: 'STAMP_DUTY_NOT_PROVIDED', message: 'Stamp duty was not provided and is treated as zero in the up-front cash.', field: 'stampDuty' });
 
   const rentCollected = investment && !isLand ? property.weeklyRent * property.occupancyWeeks : 0;

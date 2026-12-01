@@ -128,3 +128,44 @@ test('disclaimer is English and marked as an unreviewed draft', () => {
   assert.match(d.status, /DRAFT/);
   assert.equal('es' in d, false);
 });
+
+import { estimateStampDuty } from '../contracts/stamp-duty/index.ts';
+
+test('stamp duty tables reproduce the official worked examples (NSW 2026/27, QLD)', () => {
+  assert.equal(estimateStampDuty('NSW', 1350000), 55537);
+  assert.equal(estimateStampDuty('NSW', 450000), 14437);
+  assert.equal(estimateStampDuty('NSW', 4000000), 203237);
+  assert.equal(estimateStampDuty('QLD', 850000), 31275);
+});
+
+test('stamp duty VIC: flat 5.5% band applies to the whole value, hand-computed edges', () => {
+  assert.equal(estimateStampDuty('VIC', 20000), 280);
+  assert.equal(estimateStampDuty('VIC', 800000), 43070);
+  assert.equal(estimateStampDuty('VIC', 1000000), 55000);
+  assert.equal(estimateStampDuty('VIC', 2500000), 142500);
+  assert.equal(estimateStampDuty('NSW', 10000), 125);
+  assert.equal(estimateStampDuty('NSW', 1000), 20, 'NSW minimum $20');
+  assert.equal(estimateStampDuty('QLD', 5000), 0);
+});
+
+test('wizard: blank stamp duty in NSW/VIC/QLD is estimated from the table; manual wins; other states stay unprovided', () => {
+  const base = { propertyType: 'house', purchasePrice: 850000, usage: 'investment', isBrandNew: false, constructionYear: 2005, weeklyRent: 650, loanAmount: 680000, interestRate: 6.2, loanType: 'principal_and_interest',
+    depreciation: { useAutoEstimate: true }, owners: [{ ownerId: 'a', name: 'A', ownershipPercentage: 100, annualTaxableIncome: 120000, hasPrivateHealthInsurance: true, isForeignResident: false }] };
+  const qld = WizardStateSchema.parse({ ...base, address: { line: '1 A St', suburb: 'X', state: 'QLD', postcode: '4000' } });
+  const r = calculate(toCalcRequest(qld));
+  assert.equal(r.upfront.stampDuty, 31275);
+  assert.equal(r.upfront.stampDutySource, 'table');
+  assert.ok(r.meta.assumptions.some((a) => a.code === 'STAMP_DUTY_TABLE_ESTIMATE'));
+  const manual = calculate(toCalcRequest(WizardStateSchema.parse({ ...base, stampDuty: 1000, address: { line: '1 A St', suburb: 'X', state: 'QLD', postcode: '4000' } })));
+  assert.equal(manual.upfront.stampDutySource, 'manual');
+  const wa = calculate(toCalcRequest(WizardStateSchema.parse({ ...base, address: { line: '1 A St', suburb: 'X', state: 'WA', postcode: '6000' } })));
+  assert.equal(wa.upfront.stampDutySource, 'none');
+  const foreign = calculate(toCalcRequest(WizardStateSchema.parse({ ...base, owners: [{ ...base.owners[0], isForeignResident: true }], address: { line: '1 A St', suburb: 'X', state: 'NSW', postcode: '2000' } })));
+  assert.ok(foreign.meta.assumptions.some((a) => a.code === 'STAMP_DUTY_FOREIGN_SURCHARGE_EXCLUDED'));
+});
+
+test('stamp duty house on land: duty on the land value only', () => {
+  const s = WizardStateSchema.parse({ propertyType: 'house_on_land', purchasePrice: 900000, landValue: 400000, constructionCost: 500000, usage: 'investment', isBrandNew: true, constructionYear: 2026, weeklyRent: 600, loanAmount: 600000, interestRate: 6, loanType: 'principal_and_interest',
+    depreciation: { useAutoEstimate: true }, address: { line: '1 A St', suburb: 'X', state: 'VIC', postcode: '3000' }, owners: [{ ownerId: 'a', name: 'A', ownershipPercentage: 100, annualTaxableIncome: 100000, hasPrivateHealthInsurance: true, isForeignResident: false }] });
+  assert.equal(toCalcRequest(s).stampDuty.amount, estimateStampDuty('VIC', 400000));
+});

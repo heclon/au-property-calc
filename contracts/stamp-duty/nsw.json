@@ -1,0 +1,18 @@
+{
+  "state": "NSW",
+  "verified": true,
+  "verifiedOn": "2026-12-01",
+  "source": "https://www.revenue.nsw.gov.au/taxes-duties-levies-royalties/transfer-duty/understanding-transfer-duty/calculate-transfer-duty",
+  "appliesTo": "General transfer duty for contracts dated in the 2026/27 financial year (rates are CPI-indexed each 1 July). Standard purchase: no first home, foreign or other concession/surcharge.",
+  "note": "Per $100 'or part' rounding is ASSUMED (the page says 'every $100'): confirm with Revenue NSW. The premium bracket (over $3,870,000) applies to residential property only. Foreign surcharge (9%) and first home schemes are not included.",
+  "roundUpTo": 100,
+  "brackets": [
+    { "from": 0, "base": 0, "rate": 0.0125, "minimum": 20 },
+    { "from": 18000, "base": 225, "rate": 0.015 },
+    { "from": 38000, "base": 525, "rate": 0.0175 },
+    { "from": 103000, "base": 1662, "rate": 0.035 },
+    { "from": 387000, "base": 11602, "rate": 0.045 },
+    { "from": 1290000, "base": 52237, "rate": 0.055 },
+    { "from": 3870000, "base": 194137, "rate": 0.07 }
+  ]
+}

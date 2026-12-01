@@ -1,0 +1,16 @@
+{
+  "state": "QLD",
+  "verified": true,
+  "verifiedOn": "2026-12-01",
+  "source": "https://qro.qld.gov.au/duties/transfer-duty/calculate/rates/",
+  "appliesTo": "General transfer duty rates (page updated 25 June 2026). Investment purchase: no home concession, no foreign surcharge.",
+  "note": "Rates are per $100 or part of $100. The 8% additional foreign acquirer duty and the home / first home concessions are not included. The Home Ownership and Other Legislation Amendment Act 2026 (assent 22 Oct 2026) was announced after the rates page was last updated: confirm nothing changed for investors.",
+  "roundUpTo": 100,
+  "brackets": [
+    { "from": 0, "base": 0, "rate": 0 },
+    { "from": 5000, "base": 0, "rate": 0.015 },
+    { "from": 75000, "base": 1050, "rate": 0.035 },
+    { "from": 540000, "base": 17325, "rate": 0.045 },
+    { "from": 1000000, "base": 38025, "rate": 0.0575 }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "state": "VIC",
+  "verified": true,
+  "verifiedOn": "2026-12-01",
+  "source": "https://www.sro.vic.gov.au/about-us/rates-and-statistics/current-rates/land-transfer-duty-non-principal-place-residence-current-rates",
+  "appliesTo": "General land transfer duty, non-principal place of residence, contracts on or after 1 July 2021 (page updated 29 September 2026). Investment purchase: no concession, exemption or foreign surcharge.",
+  "note": "Between $960,000 and $2,000,000 the rate (5.5%) applies to the WHOLE dutiable value, not to the excess. Foreign purchaser surcharge and off-the-plan/City of Melbourne concessions are not included.",
+  "roundUpTo": 0,
+  "brackets": [
+    { "from": 0, "base": 0, "rate": 0.014, "over": 0 },
+    { "from": 25000, "base": 350, "rate": 0.024 },
+    { "from": 130000, "base": 2870, "rate": 0.06 },
+    { "from": 960000, "base": 0, "rate": 0.055, "over": 0 },
+    { "from": 2000000, "base": 110000, "rate": 0.065 }
+  ]
+}

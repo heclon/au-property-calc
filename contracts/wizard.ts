@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { OWNERSHIP_TOLERANCE, AddressSchema, DepreciationSchema, ExpensesSchema, LoanSchema, OwnerSchema, PropertySchema, PropertyTypeSchema, TaxYearSchema } from './contracts.ts';
 import type { CalcRequestInput, PropertyType } from './contracts.ts';
+import { estimateStampDuty, hasStampDutyTable } from './stamp-duty/index.ts';
 
 const money = z.number().finite().nonnegative();
 export const QUARTERS_PER_YEAR = 4;
@@ -46,7 +47,7 @@ export const WizardStateSchema = z
     usage: PropertySchema.shape.usage,
     isBrandNew: PropertySchema.shape.isBrandNew,
     constructionYear: PropertySchema.shape.constructionYear,
-    stampDuty: money.optional(), // manual amount (AUD); per-state tables come in phase 5
+    stampDuty: money.optional(), // manual amount (AUD); when absent, NSW/VIC/QLD are estimated from the state table
     // recurring bills, per quarter
     councilPerQuarter: money.default(DEFAULT_COUNCIL_PER_QUARTER),
     waterPerQuarter: money.default(DEFAULT_WATER_PER_QUARTER),
@@ -101,6 +102,15 @@ export function toCalcRequest(state: WizardState): CalcRequestInput {
     depreciation: state.depreciation,
     owners: state.owners,
     ...(state.address && { address: state.address }),
-    ...(state.stampDuty !== undefined && { stampDuty: { amount: state.stampDuty, source: 'manual' as const } }),
+    ...stampDutyFor(state),
   };
+}
+
+/** Manual amount wins; otherwise estimate from the state table (house on land: duty on the land value only). */
+function stampDutyFor(state: WizardState): Pick<CalcRequestInput, 'stampDuty'> {
+  if (state.stampDuty !== undefined) return { stampDuty: { amount: state.stampDuty, source: 'manual' } };
+  const st = state.address?.state;
+  if (!hasStampDutyTable(st)) return {};
+  const dutiable = state.propertyType === 'house_on_land' ? (state.landValue ?? state.purchasePrice) : state.purchasePrice;
+  return { stampDuty: { amount: estimateStampDuty(st, dutiable), source: 'table' } };
 }
