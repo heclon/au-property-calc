@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe.configure({ mode: 'serial' });
 test.use({ baseURL: 'http://127.0.0.1:8798' });
+const USER = 'e2e_only_user';
 const PASSWORD = 'e2e-only-shared-password-1';
 
 test('without a session only the login form is shown, and the API is closed', async ({ page, request }) => {
@@ -15,9 +16,11 @@ test('without a session only the login form is shown, and the API is closed', as
 
 test('wrong password shows an error; right password opens the wizard; reload keeps the session', async ({ page }) => {
   await page.goto('/m/au-tax/');
+  await page.fill('[name=username]', USER);
   await page.fill('[name=password]', 'wrong-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.locator('.error')).toHaveText('Incorrect password.');
+  await expect(page.locator('.error')).toHaveText('Incorrect username or password.');
+  await page.fill('[name=username]', USER);
   await page.fill('[name=password]', PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.locator('h2')).toHaveText('Address');
@@ -27,6 +30,7 @@ test('wrong password shows an error; right password opens the wizard; reload kee
 
 test('calculation works behind the login and sign out clears the form', async ({ page }) => {
   await page.goto('/m/au-tax/');
+  await page.fill('[name=username]', USER);
   await page.fill('[name=password]', PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.locator('#next').click();
@@ -34,6 +38,7 @@ test('calculation works behind the login and sign out clears the form', async ({
   await page.locator('[name=constructionYear]').fill('2005');
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.locator('h2')).toHaveText('Sign in');
+  await page.fill('[name=username]', USER);
   await page.fill('[name=password]', PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.locator('#next').click();
@@ -43,10 +48,12 @@ test('calculation works behind the login and sign out clears the form', async ({
 test('repeated wrong passwords lock the login out', async ({ page }) => {
   await page.goto('/m/au-tax/');
   for (let i = 0; i < 5; i++) {
+    await page.fill('[name=username]', USER);
     await page.fill('[name=password]', `bad-${i}`);
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page.locator('.error')).toBeVisible();
   }
+  await page.fill('[name=username]', USER);
   await page.fill('[name=password]', PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.locator('.error')).toHaveText('Too many attempts. Try again in 15 minutes.');

@@ -116,17 +116,18 @@ function next(): void {
 
 function renderLogin(): void {
   document.title = tr('app.title');
-  const form = h('form', { class: 'card', onsubmit: (e: Event) => { e.preventDefault(); void signIn(new FormData(e.target as HTMLFormElement).get('password') as string); } },
+  const form = h('form', { class: 'card', onsubmit: (e: Event) => { e.preventDefault(); const f = new FormData(e.target as HTMLFormElement); void signIn(f.get('username') as string, f.get('password') as string); } },
     h('h2', {}, tr('login.title')), h('p', { class: 'help' }, tr('login.intro')),
+    h('label', { class: 'field' }, h('span', {}, tr('login.username')), h('input', { type: 'text', name: 'username', autocomplete: 'username', required: true, 'aria-invalid': !!loginError })),
     h('label', { class: 'field' }, h('span', {}, tr('login.password')), h('input', { type: 'password', name: 'password', autocomplete: 'current-password', required: true, 'aria-invalid': !!loginError })),
     loginError && h('div', { class: 'error', role: 'alert' }, tr(loginError)),
     h('button', { type: 'submit' }, tr('login.submit')));
   app.replaceChildren(h('header', {}, h('h1', {}, tr('app.title'))), form);
 }
 
-async function signIn(password: string): Promise<void> {
+async function signIn(username: string, password: string): Promise<void> {
   try {
-    const res = await fetch('/m/au-tax/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password }) });
+    const res = await fetch('/m/au-tax/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password }) });
     if (res.ok) { loginError = undefined; access = { authRequired: true, authenticated: true }; }
     else loginError = res.status === 429 ? 'login.locked' : res.status === 401 ? 'login.error' : 'login.failed';
   } catch { loginError = 'login.failed'; }
