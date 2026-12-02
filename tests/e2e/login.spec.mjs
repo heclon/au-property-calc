@@ -11,6 +11,10 @@ test('without a session only the login form is shown, and the API is closed', as
   await expect(page.locator('h2')).toHaveText('Sign in');
   await expect(page.locator('#next')).toHaveCount(0);
   expect((await request.post('/m/au-tax/calc', { data: {} })).status()).toBe(401);
+  const u = await page.locator('[name=username]').boundingBox();
+  const w = await page.locator('[name=password]').boundingBox();
+  expect(Math.round(u.width)).toBe(Math.round(w.width)); // same size
+  expect(Math.round(u.height)).toBe(Math.round(w.height));
   await page.screenshot({ path: 'test-results/screens/login.png' });
 });
 
@@ -57,6 +61,7 @@ test('sign out stays visible in the top right while the page scrolls', async ({ 
   await expect(out).toBeInViewport();
   const box = await out.boundingBox();
   const main = await page.locator('main').boundingBox();
+  await page.screenshot({ path: 'test-results/screens/signout-sticky.png' });
   expect(box.y).toBeLessThan(40); // pinned to the top
   expect(box.x + box.width).toBeGreaterThan(main.x + main.width - 40); // at the right edge of the layout
 });
