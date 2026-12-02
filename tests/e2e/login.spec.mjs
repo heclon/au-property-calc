@@ -45,6 +45,22 @@ test('calculation works behind the login and sign out clears the form', async ({
   await expect(page.locator('[name=purchasePrice]')).toHaveValue(''); // nothing from the previous session survives
 });
 
+test('sign out stays visible in the top right while the page scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 500 });
+  await page.goto('/m/au-tax/');
+  await page.fill('[name=username]', USER);
+  await page.fill('[name=password]', PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  const out = page.getByRole('button', { name: 'Sign out' });
+  await expect(out).toBeVisible();
+  await page.evaluate(() => { document.querySelector('main').style.minHeight = '3000px'; window.scrollTo(0, 1500); });
+  await expect(out).toBeInViewport();
+  const box = await out.boundingBox();
+  const main = await page.locator('main').boundingBox();
+  expect(box.y).toBeLessThan(40); // pinned to the top
+  expect(box.x + box.width).toBeGreaterThan(main.x + main.width - 40); // at the right edge of the layout
+});
+
 test('repeated wrong passwords lock the login out', async ({ page }) => {
   await page.goto('/m/au-tax/');
   for (let i = 0; i < 5; i++) {
