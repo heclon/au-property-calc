@@ -31,7 +31,7 @@ export const en = {
   'assumption.STAMP_DUTY_NOT_PROVIDED': 'Stamp duty was not provided and is treated as zero in the up-front cash.',
   'assumption.YIELD_DEFINITION': 'Gross yield = weekly rent x 52 / price. Net yield = (rent collected - operating expenses) / price, before interest and depreciation.',
   'term.divisionHelp': 'Div 40 / Div 43: ATO depreciation rules for equipment and for the building structure.',
-  'app.title': 'Investment analysis (Australia)',
+  'app.title': 'Investment analysis - Australian properties',
   'app.demo': 'Demo: figures not validated. Formulas have not been checked by a tax agent; some tax tables are unverified and depreciation is a rough estimate. Not tax advice.',
   'nav.print': 'Print / save as PDF',
   'login.title': 'Sign in',

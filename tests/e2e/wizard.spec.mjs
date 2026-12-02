@@ -82,7 +82,7 @@ test('land has no rent field', async ({ page }) => {
 
 test('the app is English only: no language selector and ?lang is ignored', async ({ page }) => {
   await page.goto('/m/au-tax/?lang=es');
-  await expect(page.locator('h1')).toHaveText('Investment analysis (Australia)');
+  await expect(page.locator('h1')).toHaveText('Investment analysis - Australian properties');
   await expect(page.locator('#lang')).toHaveCount(0);
 });
 
