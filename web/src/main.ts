@@ -114,6 +114,7 @@ function next(): void {
   go(step + 1);
 }
 
+
 function renderLogin(): void {
   document.title = tr('app.title');
   const form = h('form', { class: 'card', onsubmit: (e: Event) => { e.preventDefault(); const f = new FormData(e.target as HTMLFormElement); void signIn(f.get('username') as string, f.get('password') as string); } },

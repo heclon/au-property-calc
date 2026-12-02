@@ -11,6 +11,7 @@
   main { max-width:760px; margin:0 auto; padding:16px; }
   header { display:flex; justify-content:space-between; align-items:center; gap:12px; position:sticky; top:0; z-index:10; background:var(--bg); padding:6px 0; } /* sign-out stays visible, top right of the layout */
   header button { margin-left:auto; flex-shrink:0; }
+  header h1 { flex:1; }
   h1 { font-size:20px; margin:8px 0; } h2 { font-size:17px; margin:12px 0 8px; } h3 { font-size:14px; margin:16px 0 6px; }
   .warn { background:#fef3f2; color:var(--warn); border:1px solid #fecdca; border-radius:8px; padding:10px 12px; font-size:13px; margin:8px 0; }
   .steps { display:flex; gap:4px; flex-wrap:wrap; padding:0; list-style:none; margin:8px 0; font-size:12px; }
@@ -32,7 +33,7 @@
     @page { margin: 12mm; }
     body { background:#fff; } main { max-width:none; padding:0; }
     .steps, .nav, button, .help, .field.check input { display:none !important; }
-    header { position:static; }
+    header { position:static; background:transparent; }
     .card { border:0; padding:0; } tr { break-inside:avoid; } h3 { break-after:avoid; }
   }
 </style>
